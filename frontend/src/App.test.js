@@ -15,17 +15,19 @@ const jobs = [
     job_type: "Remote",
     posted_date: "2026-01-01",
     logo: "",
+    owner: 42,
   },
   {
     id: 2,
     title: "Backend Engineer",
     company: "Example",
     location: "Hybrid",
-    salary: "200",
+    salary: "PKR 200",
     description: "Build APIs",
     job_type: "Hybrid",
     posted_date: "2026-01-02",
     logo: "",
+    owner: 42,
   },
 ];
 
@@ -55,7 +57,10 @@ beforeEach(() => {
     if (url.endsWith("/api/jobs/1/")) {
       return Promise.resolve(response(jobs[0]));
     }
-    return Promise.resolve(response({ is_staff: false }));
+    if (url.endsWith("/api/saved-jobs/")) {
+      return Promise.resolve(response([]));
+    }
+    return Promise.resolve(response({ id: 7, is_staff: false }));
   });
   window.alert = jest.fn();
   window.confirm = jest.fn(() => true);
@@ -68,8 +73,37 @@ afterEach(() => {
 test("visitors can browse, search, and view jobs but must log in to apply", async () => {
   renderApp();
 
+  expect(
+    screen.getByRole("heading", { name: "Find Your Dream Job Today" })
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/discover the latest remote and onsite opportunities/i)
+  ).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Explore Jobs" })).toHaveAttribute(
+    "href",
+    "#latest-jobs"
+  );
+  expect(screen.getByText("Jobs Available")).toBeInTheDocument();
+  expect(screen.getByText("Companies")).toBeInTheDocument();
+  expect(screen.getByText("Applications")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Latest Jobs" })).toBeInTheDocument();
+
   expect(await screen.findByText("Frontend Engineer")).toBeInTheDocument();
   expect(screen.getByText("Backend Engineer")).toBeInTheDocument();
+  expect(screen.getAllByText("Salary:", { selector: "strong" })[0].parentElement).toHaveTextContent(
+    "PKR 100"
+  );
+  expect(screen.getAllByText("Salary:", { selector: "strong" })[1].parentElement).toHaveTextContent(
+    "PKR 200"
+  );
+  expect(screen.getAllByRole("link", { name: "View Details" })[0]).toHaveAttribute(
+    "href",
+    "/job/1"
+  );
+  expect(screen.getAllByRole("link", { name: "Apply Now" })[0]).toHaveAttribute(
+    "href",
+    "/job/1"
+  );
 
   fireEvent.change(screen.getByPlaceholderText("Search jobs..."), {
     target: { value: "frontend" },
@@ -98,7 +132,7 @@ test("staff controls appear after login and disappear after logout without refre
       );
     }
     if (url.endsWith("/api/profile/")) {
-      return Promise.resolve(response({ is_staff: true }));
+      return Promise.resolve(response({ id: 42, is_staff: true }));
     }
     return Promise.resolve(response({}));
   });
@@ -120,6 +154,7 @@ test("staff controls appear after login and disappear after logout without refre
   expect(
     await screen.findByRole("button", { name: "Add Job" })
   ).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Add New Job" })).toBeInTheDocument();
   expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(2);
   expect(screen.getAllByRole("button", { name: "Delete" })).toHaveLength(2);
 
@@ -137,6 +172,67 @@ test("staff controls appear after login and disappear after logout without refre
   expect(screen.getByRole("link", { name: "Login" })).toBeInTheDocument();
 });
 
+test("authenticated applicants can save a job from its job card", async () => {
+  localStorage.setItem("access", "applicant-access");
+  window.fetch.mockImplementation((url, options = {}) => {
+    if (url.endsWith("/api/jobs/")) {
+      return Promise.resolve(response(jobs));
+    }
+    if (url.endsWith("/api/profile/")) {
+      return Promise.resolve(response({ id: 7, is_staff: false }));
+    }
+    if (url.endsWith("/api/saved-jobs/") && options.method === "POST") {
+      return Promise.resolve(response(jobs[0], 201));
+    }
+    if (url.endsWith("/api/saved-jobs/")) {
+      return Promise.resolve(response([]));
+    }
+    return Promise.resolve(response({}));
+  });
+
+  renderApp();
+
+  const saveButton = await screen.findAllByRole("button", { name: "Save Job" });
+  fireEvent.click(saveButton[0]);
+
+  expect(
+    await screen.findByRole("button", { name: "Saved / Unsave" })
+  ).toBeInTheDocument();
+  expect(window.fetch).toHaveBeenCalledWith(
+    "http://127.0.0.1:8000/api/saved-jobs/",
+    expect.objectContaining({
+      method: "POST",
+      headers: {
+        Authorization: "Bearer applicant-access",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ job_id: jobs[0].id }),
+    })
+  );
+});
+
+test("authenticated users keep the save button visible while profile data is unavailable", async () => {
+  localStorage.setItem("access", "applicant-access");
+  window.fetch.mockImplementation((url) => {
+    if (url.endsWith("/api/jobs/")) {
+      return Promise.resolve(response(jobs));
+    }
+    if (url.endsWith("/api/profile/")) {
+      return Promise.resolve(response({}));
+    }
+    if (url.endsWith("/api/saved-jobs/")) {
+      return Promise.resolve(response([]));
+    }
+    return Promise.resolve(response({}));
+  });
+
+  renderApp();
+
+  expect(
+    await screen.findAllByRole("button", { name: "Save Job" })
+  ).toHaveLength(2);
+});
+
 test("cancelling and saving an edit reset every job form field", async () => {
   localStorage.setItem("access", "staff-access");
   window.fetch.mockImplementation((url, options = {}) => {
@@ -144,7 +240,7 @@ test("cancelling and saving an edit reset every job form field", async () => {
       return Promise.resolve(response(jobs));
     }
     if (url.endsWith("/api/profile/")) {
-      return Promise.resolve(response({ is_staff: true }));
+      return Promise.resolve(response({ id: 42, is_staff: true }));
     }
     if (url.includes("/api/jobs/update/") && options.method === "PUT") {
       return Promise.resolve(

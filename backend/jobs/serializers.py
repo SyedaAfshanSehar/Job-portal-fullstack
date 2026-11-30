@@ -9,12 +9,41 @@ class JobSerializer(serializers.ModelSerializer):
     class Meta:
         model = Job
         fields = "__all__"
+        read_only_fields = ["owner"]
 
 
 class ApplicationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Application
         fields = "__all__"
+
+
+class SavedJobCreateSerializer(serializers.Serializer):
+    job_id = serializers.PrimaryKeyRelatedField(
+        queryset=Job.objects.all(),
+        source="job",
+    )
+
+
+class EmployerJobSerializer(serializers.ModelSerializer):
+    applications = ApplicationSerializer(
+        source="application_set", many=True, read_only=True
+    )
+
+    class Meta:
+        model = Job
+        fields = [
+            "id",
+            "title",
+            "company",
+            "location",
+            "salary",
+            "description",
+            "job_type",
+            "posted_date",
+            "logo",
+            "applications",
+        ]
 
 
 class RegisterSerializer(serializers.ModelSerializer):

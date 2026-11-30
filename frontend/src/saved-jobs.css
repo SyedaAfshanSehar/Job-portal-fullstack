@@ -1,0 +1,156 @@
+.saved-jobs {
+  width: min(1050px, 92%);
+  margin: 0 auto;
+  padding: 38px 0 68px;
+  color: #0f172a;
+}
+
+.saved-jobs__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.saved-jobs__header h1 {
+  margin: 5px 0 8px;
+  font-size: clamp(30px, 4vw, 40px);
+  letter-spacing: -0.035em;
+}
+
+.saved-jobs__header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.saved-jobs__eyebrow {
+  color: #2563eb !important;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.saved-jobs__back-link,
+.saved-jobs__browse-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.saved-jobs__empty,
+.saved-jobs__message,
+.saved-job-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(15, 23, 42, 0.045);
+}
+
+.saved-jobs__empty {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.saved-jobs__empty h2 {
+  margin-top: 0;
+}
+
+.saved-jobs__empty p,
+.saved-jobs__message {
+  color: #64748b;
+}
+
+.saved-jobs__browse-button {
+  margin-top: 12px;
+}
+
+.saved-jobs__message {
+  padding: 22px;
+}
+
+.saved-jobs__list {
+  display: grid;
+  gap: 16px;
+}
+
+.saved-job-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+}
+
+.saved-job-card__logo {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.saved-job-card__content {
+  flex: 1;
+}
+
+.saved-job-card__content h2 {
+  margin: 0 0 7px;
+  font-size: 20px;
+}
+
+.saved-job-card__content p {
+  margin: 4px 0;
+  color: #64748b;
+}
+
+.saved-job-card__content a {
+  display: inline-block;
+  margin-top: 8px;
+  color: #2563eb;
+  font-weight: 650;
+}
+
+.saved-job-card__remove,
+.saved-job-control__button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.saved-job-card__remove:disabled,
+.saved-job-control__button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.saved-jobs__error,
+.saved-job-control__error {
+  color: #b91c1c;
+}
+
+.saved-job-control {
+  margin: 16px 0;
+}
+
+.saved-job-control__error {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .saved-jobs__header,
+  .saved-job-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

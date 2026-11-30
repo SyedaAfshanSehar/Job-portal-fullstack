@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "./api";
+import SavedJobButton from "./SavedJobButton";
 
 function JobDetails() {
    
@@ -13,6 +14,7 @@ const [job, setJob] = useState(null);
 
 const [name, setName] = useState("");
 const [email, setEmail] = useState("");
+const [isApplicant, setIsApplicant] = useState(false);
 const [phone, setPhone] = useState("");
 const [resume, setResume] = useState(null);
 const [coverLetter, setCoverLetter] = useState("");
@@ -33,6 +35,7 @@ useEffect(() => {
       if (data) {
         setName(data.username);
         setEmail(data.email);
+        setIsApplicant(data.is_staff !== true);
       }
     });
 }, []);
@@ -118,6 +121,8 @@ if (!job) {
 <p>
   {job.description}
 </p>
+
+<SavedJobButton jobId={job.id} isApplicant={isApplicant} />
 
 <h3>Apply for this Job</h3>
 

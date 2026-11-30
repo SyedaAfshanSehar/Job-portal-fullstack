@@ -13,8 +13,16 @@ import JobDetails from "./JobDetails";
 import ProtectedRoute from "./ProtectedRoute";
 import Profile from "./Profile";
 import MyApplications from "./MyApplications";
+import EmployerDashboard from "./EmployerDashboard";
+import SavedJobs from "./SavedJobs";
+import SavedJobButton from "./SavedJobButton";
 import { API_BASE_URL } from "./api";
 
+
+function formatJobSalary(salary) {
+  const amount = String(salary ?? "").trim().replace(/^(?:PKR\s*)+/i, "");
+  return amount ? `PKR ${amount}` : "Not specified";
+}
 
 
 
@@ -32,6 +40,7 @@ const [jobType, setJobType] = useState("Remote");
 const [logo, setLogo] = useState("");
 const [editingId, setEditingId] = useState(null);
 const [isStaff, setIsStaff] = useState(false);
+const [currentUserId, setCurrentUserId] = useState(null);
 const [isAuthenticated, setIsAuthenticated] = useState(
   Boolean(localStorage.getItem("access"))
 );
@@ -53,6 +62,7 @@ const logout = () => {
   localStorage.removeItem("refresh");
   setIsAuthenticated(false);
   setIsStaff(false);
+  setCurrentUserId(null);
   resetJobForm();
   alert("Logged Out Successfully!");
   navigate("/login");
@@ -68,6 +78,7 @@ const logout = () => {
   const accessToken = localStorage.getItem("access");
     setIsAuthenticated(Boolean(accessToken));
     setIsStaff(false);
+    setCurrentUserId(null);
 
     if (!accessToken) {
       resetJobForm();
@@ -82,11 +93,13 @@ const logout = () => {
       .then((data) => {
         if (!controller.signal.aborted) {
           setIsStaff(data?.is_staff === true);
+          setCurrentUserId(data?.id ?? null);
         }
       })
       .catch(() => {
         if (!controller.signal.aborted) {
           setIsStaff(false);
+          setCurrentUserId(null);
         }
       });
 
@@ -225,9 +238,13 @@ return (
     <a href="/">Contact</a>
 
     {isAuthenticated ? (
-      <button onClick={logout} className="apply-btn">
-        Logout
-      </button>
+      <>
+        {!isStaff && <Link to="/saved-jobs">Saved Jobs</Link>}
+        {isStaff && <Link to="/employer/dashboard">Employer Dashboard</Link>}
+        <button onClick={logout} className="apply-btn">
+          Logout
+        </button>
+      </>
     ) : (
       <>
         <Link to="/login">Login</Link>
@@ -245,9 +262,9 @@ return (
     Start your career with confidence.
   </p>
 
-  <button className="hero-btn">
+  <a className="hero-btn" href="#latest-jobs">
     Explore Jobs
-  </button>
+  </a>
 </div>
 <div className="stats">
 
@@ -267,7 +284,12 @@ return (
   </div>
 
 </div>
-      <h1 className="heading">Latest Jobs</h1>
+      <section
+        id="latest-jobs"
+        className="latest-jobs"
+        aria-labelledby="latest-jobs-heading"
+      >
+      <h1 className="heading" id="latest-jobs-heading">Latest Jobs</h1>
       {isStaff && <div className="job-card">
   <h2>{editingId ? "Edit Job" : "Add New Job"}</h2>
 
@@ -381,7 +403,7 @@ return (
 
 <p>📍 <strong>Location:</strong> {job.location}</p>
 
-<p>💰 <strong>Salary:</strong> PKR {job.salary}</p>
+<p>💰 <strong>Salary:</strong> {formatJobSalary(job.salary)}</p>
 
 <p>🏠 <strong>Job Type:</strong> {job.job_type}</p>
 
@@ -394,15 +416,24 @@ return (
     Apply Now
   </button>
 </Link>
+          <Link to={`/job/${job.id}`}>
+  <button className="apply-btn">
+    View Details
+  </button>
+</Link>
+          <SavedJobButton
+            jobId={job.id}
+  isApplicant={isAuthenticated && !isStaff}
+          />
           
-          {isStaff && <button
+          {isStaff && job.owner === currentUserId && <button
  className="edit-btn"
   onClick={() => editJob(job)}
 >
   Edit
           </button>}
           
-          {isStaff && <button
+          {isStaff && job.owner === currentUserId && <button
   className="delete-btn"
   onClick={() => deleteJob(job.id)}
 >
@@ -411,6 +442,7 @@ return (
         </div>
       ))}
     </div>
+    </section>
     </div>
     </>
 
@@ -445,6 +477,22 @@ return (
   element={
     <ProtectedRoute>
       <MyApplications />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/saved-jobs"
+  element={
+    <ProtectedRoute>
+      <SavedJobs />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/employer/dashboard"
+  element={
+    <ProtectedRoute>
+      <EmployerDashboard />
     </ProtectedRoute>
   }
 />

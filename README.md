@@ -35,6 +35,9 @@ A full-stack job portal where users can register, log in, browse and search jobs
 - View all applications
 - Download resumes and see applicant details
 
+**Saved Jobs**
+- Bookmark jobs and manage a personal saved-jobs list
+
 **UI**
 - Responsive design
 - Hero section and statistics section
@@ -53,7 +56,6 @@ In active development. Currently adding advanced authentication, user-specific a
 
 - Admin dashboard
 - Email notifications
-- Saved jobs
 - Job categories
 - Company dashboard
 - AI job recommendations
